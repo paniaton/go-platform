@@ -1,0 +1,19 @@
+# Example configuration file
+# This demonstrates the config package's YAML loading capability
+
+server:
+  port: 9090
+  host: 0.0.0.0
+  read_timeout: 60s
+  write_timeout: 60s
+
+database:
+  host: db.example.com
+  port: 5432
+  name: myapp_production
+  user: app_user
+  # Password should be set via DB_PASSWORD environment variable for security
+
+features:
+  enable_debug: false
+  enable_metrics: true

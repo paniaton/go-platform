@@ -1,0 +1,38 @@
+# Go-specific patterns
+*.exe
+*.test
+*.out
+vendor/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# OS-specific
+.DS_Store
+Thumbs.db
+*.tmp
+
+# Build artifacts
+dist/
+build/
+bin/
+
+# Test coverage
+coverage.out
+*.coverprofile
+
+# Dependency directories
+go.work
+go.work.sum

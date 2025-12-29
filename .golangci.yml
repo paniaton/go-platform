@@ -1,0 +1,28 @@
+run:
+  timeout: 5m
+  tests: true
+  modules-download-mode: readonly
+
+linters:
+  enable:
+    - staticcheck
+    - gosimple
+    - govet
+    - gosec
+    - errcheck
+    - ineffassign
+    - unused
+    - gofmt
+    - goimports
+
+linters-settings:
+  gosec:
+    excludes:
+      - G104  # Allow unhandled errors in specific cases
+  staticcheck:
+    checks: ["all"]
+
+issues:
+  exclude-use-default: false
+  max-issues-per-linter: 0
+  max-same-issues: 0

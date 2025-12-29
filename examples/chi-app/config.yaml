@@ -1,0 +1,15 @@
+server:
+  port: 8080
+  read_timeout: 30s
+  write_timeout: 30s
+  shutdown_timeout: 30s
+
+logging:
+  level: info
+  output: stdout
+
+middleware:
+  enable_cors: false
+  enable_recovery: true
+  enable_logging: true
+  enable_tracing: false
