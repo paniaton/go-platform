@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"testing"
@@ -512,14 +513,88 @@ func TestApplication_DependencyInitFailure(t *testing.T) {
 }
 
 func TestApplication_DependencyCleanup(t *testing.T) {
-	cleaned := false
+	cleanupOrder := []string{}
 	app, _ := NewApplication(WithPort(":0"))
-	app.RegisterDependency("test",
-		func() (interface{}, error) { return "value", nil },
-		func() error { cleaned = true; return nil })
+
+	// Register dependencies with cleanup functions
+	app.RegisterDependency("first",
+		func() (interface{}, error) { return "first-value", nil },
+		func() error { cleanupOrder = append(cleanupOrder, "first"); return nil })
+
+	app.RegisterDependency("second",
+		func() (interface{}, error) { return "second-value", nil },
+		func() error { cleanupOrder = append(cleanupOrder, "second"); return nil })
+
+	app.RegisterDependency("third",
+		func() (interface{}, error) { return "third-value", nil },
+		func() error { cleanupOrder = append(cleanupOrder, "third"); return nil })
+
 	app.Start()
 	app.Shutdown(context.Background())
-	if !cleaned {
-		t.Error("Expected cleanup function to be called")
+
+	// Verify cleanup happened in reverse order (third -> second -> first)
+	if len(cleanupOrder) != 3 {
+		t.Errorf("Expected 3 dependencies cleaned up, got %d", len(cleanupOrder))
+	}
+	if cleanupOrder[0] != "third" || cleanupOrder[1] != "second" || cleanupOrder[2] != "first" {
+		t.Errorf("Dependencies cleaned up in wrong order: %v (expected: [third, second, first])", cleanupOrder)
+	}
+}
+
+func TestApplication_DependencyInitializationOrder(t *testing.T) {
+	initOrder := []string{}
+	app, _ := NewApplication(WithPort(":0"))
+
+	// Register dependencies in specific order
+	app.RegisterDependency("first", func() (interface{}, error) {
+		initOrder = append(initOrder, "first")
+		return "first-value", nil
+	}, nil)
+
+	app.RegisterDependency("second", func() (interface{}, error) {
+		initOrder = append(initOrder, "second")
+		return "second-value", nil
+	}, nil)
+
+	app.RegisterDependency("third", func() (interface{}, error) {
+		initOrder = append(initOrder, "third")
+		return "third-value", nil
+	}, nil)
+
+	app.Start()
+	defer app.Shutdown(context.Background())
+
+	// Verify initialization happened in registration order
+	if len(initOrder) != 3 {
+		t.Errorf("Expected 3 dependencies initialized, got %d", len(initOrder))
+	}
+	if initOrder[0] != "first" || initOrder[1] != "second" || initOrder[2] != "third" {
+		t.Errorf("Dependencies initialized in wrong order: %v", initOrder)
+	}
+}
+
+func TestApplication_DuplicateDependencyName(t *testing.T) {
+	app, _ := NewApplication()
+
+	// Register first dependency
+	err := app.RegisterDependency("database", func() (interface{}, error) {
+		return "db1", nil
+	}, nil)
+	if err != nil {
+		t.Fatalf("First RegisterDependency() failed: %v", err)
+	}
+
+	// Try to register with same name
+	err = app.RegisterDependency("database", func() (interface{}, error) {
+		return "db2", nil
+	}, nil)
+	if err == nil {
+		t.Error("Expected error when registering duplicate dependency name")
+	}
+
+	// Verify error is DependencyError
+	var depErr *DependencyError
+	if !errors.As(err, &depErr) {
+		t.Errorf("Expected DependencyError, got %T", err)
 	}
 }

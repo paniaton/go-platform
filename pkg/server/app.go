@@ -45,11 +45,10 @@ type AppConfig struct {
 // Application represents a complete HTTP application with integrated router,
 // server, dependencies, and lifecycle management.
 type Application struct {
-	config AppConfig
-	logger interface{}   // Will use *logger.Logger from core package
-	server interface{}   // Will use *Server from pkg/server/server.go (legacy)
+	config     AppConfig
+	logger     interface{}  // Will use *logger.Logger from core package
+	server     interface{}  // Will use *Server from pkg/server/server.go (legacy)
 	httpServer *http.Server // HTTP server for lifecycle management
-	router http.Handler
 
 	// Route management (T036, T037)
 	chiRouter *chi.Mux
@@ -64,14 +63,6 @@ type Application struct {
 	mu      sync.RWMutex
 }
 
-// route represents a single HTTP endpoint (T036)
-type route struct {
-	method      string
-	pattern     string
-	handler     http.HandlerFunc
-	middleware  []func(http.Handler) http.Handler
-}
-
 // AppOption is a functional option for configuring an Application.
 type AppOption func(*Application) error
 
@@ -83,6 +74,7 @@ type Router interface {
 	Delete(pattern string, handler http.HandlerFunc) error
 	Patch(pattern string, handler http.HandlerFunc) error
 	Options(pattern string, handler http.HandlerFunc) error
+	Use(middlewares ...func(http.Handler) http.Handler)
 }
 
 // dependency represents an injectable service with lifecycle management.
@@ -143,7 +135,6 @@ func NewApplication(options ...AppOption) (*Application, error) {
 			EnableTracing:   false, // Default: disabled
 		},
 		chiRouter:    chiRouter,
-		router:       chiRouter, // Wrap as http.Handler
 		routes:       make(map[string]bool),
 		dependencies: make(map[string]*dependency),
 	}
@@ -466,6 +457,10 @@ func (rw *routerWrapper) Options(pattern string, handler http.HandlerFunc) error
 	return rw.app.registerRoute("OPTIONS", pattern, handler)
 }
 
+func (rw *routerWrapper) Use(middlewares ...func(http.Handler) http.Handler) {
+	rw.app.chiRouter.Use(middlewares...)
+}
+
 // =============================================================================
 // Lifecycle Management Methods (User Story 4)
 // =============================================================================
@@ -487,7 +482,13 @@ func (app *Application) Start() error {
 
 	// T092: Initialize dependencies in registration order
 	app.depsMu.Lock()
+	// Build ordered list of dependencies
+	orderedDeps := make([]*dependency, len(app.dependencies))
 	for _, dep := range app.dependencies {
+		orderedDeps[dep.order] = dep
+	}
+
+	for _, dep := range orderedDeps {
 		instance, err := dep.init()
 		if err != nil {
 			app.depsMu.Unlock()
@@ -557,12 +558,18 @@ func (app *Application) Shutdown(ctx context.Context) error {
 
 	// T093: Cleanup dependencies in reverse order
 	app.depsMu.Lock()
-	for i := len(app.dependencies) - 1; i >= 0; i-- {
-		for _, dep := range app.dependencies {
-			if dep.cleanup != nil {
-				if err := dep.cleanup(); err != nil {
-					fmt.Printf("[WARN] Dependency '%s' cleanup error: %v\n", dep.name, err)
-				}
+	// Build ordered list of dependencies
+	orderedDeps := make([]*dependency, len(app.dependencies))
+	for _, dep := range app.dependencies {
+		orderedDeps[dep.order] = dep
+	}
+
+	// Cleanup in reverse order
+	for i := len(orderedDeps) - 1; i >= 0; i-- {
+		dep := orderedDeps[i]
+		if dep.cleanup != nil {
+			if err := dep.cleanup(); err != nil {
+				fmt.Printf("[WARN] Dependency '%s' cleanup error: %v\n", dep.name, err)
 			}
 		}
 	}

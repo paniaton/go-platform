@@ -1,15 +1,122 @@
-server:
-  port: 8080
-  read_timeout: 30s
-  write_timeout: 30s
-  shutdown_timeout: 30s
+# Chi App Builder - Example Configuration
+# This file demonstrates all available configuration options
 
+# Server configuration (User Story 1)
+server:
+  # Port to listen on (default: :8080)
+  port: ":8080"
+
+  # Timeouts (default: 30s for all)
+  read_timeout: 30s      # Maximum duration for reading entire request
+  write_timeout: 30s     # Maximum duration before timing out writes of response
+  shutdown_timeout: 30s  # Maximum duration to wait for graceful shutdown
+
+# Middleware configuration (User Story 3)
+middleware:
+  # Recovery middleware - recovers from panics and returns 500 (default: true)
+  enable_recovery: true
+
+  # Logging middleware - logs all requests with method, path, status, duration (default: true)
+  enable_logging: true
+
+  # Tracing middleware - adds correlation IDs to requests (default: false)
+  enable_tracing: false
+
+  # CORS middleware - handles Cross-Origin Resource Sharing (default: false)
+  enable_cors: false
+
+  # CORS configuration (only used if enable_cors is true)
+  cors:
+    # Allowed origins (* for all, or specific domains)
+    allowed_origins:
+      - "http://localhost:3000"
+      - "https://example.com"
+
+    # Allowed HTTP methods
+    allowed_methods:
+      - "GET"
+      - "POST"
+      - "PUT"
+      - "DELETE"
+      - "PATCH"
+      - "OPTIONS"
+
+    # Allowed headers
+    allowed_headers:
+      - "Accept"
+      - "Content-Type"
+      - "Authorization"
+      - "X-Request-ID"
+
+# Logging configuration (for future integration with core logger)
 logging:
+  # Log level: debug, info, warn, error (default: info)
   level: info
+
+  # Output destination: stdout, stderr, or file path (default: stdout)
   output: stdout
 
-middleware:
-  enable_cors: false
-  enable_recovery: true
-  enable_logging: true
-  enable_tracing: false
+  # Log format: json, text (default: text)
+  format: text
+
+# Application metadata
+app:
+  name: "chi-app-example"
+  version: "1.0.0"
+  environment: "development"  # development, staging, production
+
+# Example: How to use this configuration in your application
+#
+# You can parse this YAML and use it to configure your application:
+#
+# ```go
+# import (
+#     "time"
+#     "github.com/yourorg/go-platform/pkg/server"
+#     "gopkg.in/yaml.v3"
+# )
+#
+# type Config struct {
+#     Server struct {
+#         Port            string        `yaml:"port"`
+#         ReadTimeout     time.Duration `yaml:"read_timeout"`
+#         WriteTimeout    time.Duration `yaml:"write_timeout"`
+#         ShutdownTimeout time.Duration `yaml:"shutdown_timeout"`
+#     } `yaml:"server"`
+#     Middleware struct {
+#         EnableRecovery bool `yaml:"enable_recovery"`
+#         EnableLogging  bool `yaml:"enable_logging"`
+#         EnableTracing  bool `yaml:"enable_tracing"`
+#         EnableCORS     bool `yaml:"enable_cors"`
+#         CORS struct {
+#             AllowedOrigins []string `yaml:"allowed_origins"`
+#             AllowedMethods []string `yaml:"allowed_methods"`
+#             AllowedHeaders []string `yaml:"allowed_headers"`
+#         } `yaml:"cors"`
+#     } `yaml:"middleware"`
+# }
+#
+# func main() {
+#     var cfg Config
+#     data, _ := os.ReadFile("config.yaml")
+#     yaml.Unmarshal(data, &cfg)
+#
+#     app, _ := server.NewApplication(
+#         server.WithPort(cfg.Server.Port),
+#         server.WithTimeouts(
+#             cfg.Server.ReadTimeout,
+#             cfg.Server.WriteTimeout,
+#             cfg.Server.ShutdownTimeout,
+#         ),
+#         server.WithRecovery(cfg.Middleware.EnableRecovery),
+#         server.WithLogging(cfg.Middleware.EnableLogging),
+#         server.WithTracing(cfg.Middleware.EnableTracing),
+#         server.WithCORSConfig(
+#             cfg.Middleware.CORS.AllowedOrigins,
+#             cfg.Middleware.CORS.AllowedMethods,
+#             cfg.Middleware.CORS.AllowedHeaders,
+#         ),
+#     )
+#     // ... rest of application setup
+# }
+# ```

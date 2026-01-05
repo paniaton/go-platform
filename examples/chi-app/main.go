@@ -12,21 +12,17 @@ import (
 	"github.com/yourorg/go-platform/pkg/server"
 )
 
+// Minimal example demonstrating basic Chi App Builder usage
+// This example shows User Story 1: Application Initialization
 func main() {
-	// Create application with configuration
-	app, err := server.NewApplication(
-		server.WithPort(":8080"),
-		server.WithTimeouts(30*time.Second, 30*time.Second, 30*time.Second),
-		server.WithRecovery(true),
-		server.WithLogging(true),
-		server.WithTracing(true),
-	)
+	// Create application with default configuration
+	app, err := server.NewApplication()
 	if err != nil {
 		fmt.Printf("Failed to create application: %v\n", err)
 		os.Exit(1)
 	}
 
-	// Register routes
+	// Register a simple route
 	app.Get("/", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("Hello, Chi App Builder!"))
 	})
@@ -36,30 +32,21 @@ func main() {
 		w.Write([]byte("OK"))
 	})
 
-	// Register route group
-	app.Group("/api/v1", func(r server.Router) {
-		r.Get("/users", func(w http.ResponseWriter, r *http.Request) {
-			w.Write([]byte("List users"))
-		})
-		r.Post("/users", func(w http.ResponseWriter, r *http.Request) {
-			w.Write([]byte("Create user"))
-		})
-	})
+	// Start the server
+	if err := app.Start(); err != nil {
+		fmt.Printf("Failed to start server: %v\n", err)
+		os.Exit(1)
+	}
 
-	// Start server in background
-	go func() {
-		if err := app.Start(); err != nil {
-			fmt.Printf("Failed to start server: %v\n", err)
-			os.Exit(1)
-		}
-	}()
+	fmt.Println("Server started on :8080")
+	fmt.Println("Press Ctrl+C to stop")
 
 	// Wait for interrupt signal for graceful shutdown
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 	<-quit
 
-	fmt.Println("Shutting down server...")
+	fmt.Println("\nShutting down server...")
 
 	// Graceful shutdown with timeout
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -67,7 +54,8 @@ func main() {
 
 	if err := app.Shutdown(ctx); err != nil {
 		fmt.Printf("Server forced to shutdown: %v\n", err)
+		os.Exit(1)
 	}
 
-	fmt.Println("Server exited")
+	fmt.Println("Server exited gracefully")
 }

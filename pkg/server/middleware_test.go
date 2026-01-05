@@ -32,7 +32,7 @@ func TestLoggingMiddleware(t *testing.T) {
 	w := httptest.NewRecorder()
 
 	// Execute request through router
-	app.router.ServeHTTP(w, req)
+	app.chiRouter.ServeHTTP(w, req)
 
 	// Verify response
 	if w.Code != http.StatusOK {
@@ -61,7 +61,7 @@ func TestRecoveryMiddleware(t *testing.T) {
 	w := httptest.NewRecorder()
 
 	// Execute request - should recover from panic
-	app.router.ServeHTTP(w, req)
+	app.chiRouter.ServeHTTP(w, req)
 
 	// Verify recovery happened (should return 500, not panic)
 	if w.Code != http.StatusInternalServerError {
@@ -98,7 +98,7 @@ func TestCORSMiddleware(t *testing.T) {
 	w := httptest.NewRecorder()
 
 	// Execute request
-	app.router.ServeHTTP(w, req)
+	app.chiRouter.ServeHTTP(w, req)
 
 	// Verify CORS headers are set
 	if w.Header().Get("Access-Control-Allow-Origin") == "" {
@@ -160,7 +160,7 @@ func TestTracingMiddleware(t *testing.T) {
 	w := httptest.NewRecorder()
 
 	// Execute request
-	app.router.ServeHTTP(w, req)
+	app.chiRouter.ServeHTTP(w, req)
 
 	// Verify correlation ID was set
 	if correlationID == "" {
@@ -198,7 +198,7 @@ func TestMiddlewareExecutionOrder(t *testing.T) {
 	w := httptest.NewRecorder()
 
 	// Execute request - all middleware should execute in order
-	app.router.ServeHTTP(w, req)
+	app.chiRouter.ServeHTTP(w, req)
 
 	if w.Code != http.StatusOK {
 		t.Errorf("Expected status 200, got %d", w.Code)

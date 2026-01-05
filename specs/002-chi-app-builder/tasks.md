@@ -194,26 +194,26 @@ This is a Go library package extending existing core packages:
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T080 [P] [US5] Write test for Application.RegisterDependency() before Start() in pkg/server/app_test.go
-- [ ] T081 [P] [US5] Write test for Application.RegisterDependency() after Start() returns error in pkg/server/app_test.go
-- [ ] T082 [P] [US5] Write test for Application.GetDependency() returns initialized dependency in pkg/server/app_test.go
-- [ ] T083 [P] [US5] Write test for Application.GetDependency() with not found error in pkg/server/app_test.go
-- [ ] T084 [P] [US5] Write test for dependency initialization order in pkg/server/app_test.go
-- [ ] T085 [P] [US5] Write test for dependency cleanup in reverse order in pkg/server/app_test.go
-- [ ] T086 [P] [US5] Write test for dependency initialization failure halts startup in pkg/server/app_test.go
-- [ ] T087 [P] [US5] Write test for duplicate dependency name returns error in pkg/server/app_test.go
+- [X] T080 [P] [US5] Write test for Application.RegisterDependency() before Start() in pkg/server/app_test.go
+- [X] T081 [P] [US5] Write test for Application.RegisterDependency() after Start() returns error in pkg/server/app_test.go
+- [X] T082 [P] [US5] Write test for Application.GetDependency() returns initialized dependency in pkg/server/app_test.go
+- [X] T083 [P] [US5] Write test for Application.GetDependency() with not found error in pkg/server/app_test.go
+- [X] T084 [P] [US5] Write test for dependency initialization order in pkg/server/app_test.go
+- [X] T085 [P] [US5] Write test for dependency cleanup in reverse order in pkg/server/app_test.go
+- [X] T086 [P] [US5] Write test for dependency initialization failure halts startup in pkg/server/app_test.go
+- [X] T087 [P] [US5] Write test for duplicate dependency name returns error in pkg/server/app_test.go
 
 ### Implementation for User Story 5
 
-- [ ] T088 [P] [US5] Define dependency struct in pkg/server/app.go (name, instance, init, cleanup, order)
-- [ ] T089 [P] [US5] Add dependencies map and mutex to Application struct in pkg/server/app.go
-- [ ] T090 [US5] Implement Application.RegisterDependency() method in pkg/server/app.go (check started flag, check uniqueness, add to map)
-- [ ] T091 [US5] Implement Application.GetDependency() method in pkg/server/app.go (check initialization, return instance)
-- [ ] T092 [US5] Implement dependency initialization in Start() method in pkg/server/app.go (call init() in order, halt on error)
-- [ ] T093 [US5] Implement dependency cleanup in Shutdown() method in pkg/server/app.go (call cleanup() in reverse order)
-- [ ] T094 [US5] Implement DependencyError type with Error() method in pkg/server/app.go
-- [ ] T095 [US5] Add dependency locking check in RegisterDependency() in pkg/server/app.go
-- [ ] T096 [US5] Verify all acceptance scenarios pass for User Story 5
+- [X] T088 [P] [US5] Define dependency struct in pkg/server/app.go (name, instance, init, cleanup, order)
+- [X] T089 [P] [US5] Add dependencies map and mutex to Application struct in pkg/server/app.go
+- [X] T090 [US5] Implement Application.RegisterDependency() method in pkg/server/app.go (check started flag, check uniqueness, add to map)
+- [X] T091 [US5] Implement Application.GetDependency() method in pkg/server/app.go (check initialization, return instance)
+- [X] T092 [US5] Implement dependency initialization in Start() method in pkg/server/app.go (call init() in order, halt on error)
+- [X] T093 [US5] Implement dependency cleanup in Shutdown() method in pkg/server/app.go (call cleanup() in reverse order)
+- [X] T094 [US5] Implement DependencyError type with Error() method in pkg/server/app.go
+- [X] T095 [US5] Add dependency locking check in RegisterDependency() in pkg/server/app.go
+- [X] T096 [US5] Verify all acceptance scenarios pass for User Story 5
 
 **Checkpoint**: All user stories (1-5) should now be independently functional - complete app builder is ready
 
@@ -223,9 +223,9 @@ This is a Go library package extending existing core packages:
 
 **Purpose**: Improvements that affect multiple user stories, examples, and documentation
 
-- [ ] T097 [P] Create minimal example in examples/chi-app/main.go demonstrating basic application (User Story 1)
-- [ ] T098 [P] Create advanced example in examples/chi-app/main.go demonstrating all features (all user stories)
-- [ ] T099 [P] Create example config.yaml in examples/chi-app/ with all configuration options
+- [X] T097 [P] Create minimal example in examples/chi-app/main.go demonstrating basic application (User Story 1)
+- [X] T098 [P] Create advanced example in examples/chi-app/advanced.go demonstrating all features (all user stories)
+- [X] T099 [P] Create example config.yaml in examples/chi-app/ with all configuration options
 - [X] T100 [P] Add package documentation to pkg/server/doc.go with overview and examples
 - [X] T101 [P] Update pkg/server/README.md with application builder usage guide
 - [X] T102 [P] Create docs/app-builder.md comprehensive guide
