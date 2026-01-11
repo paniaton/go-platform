@@ -34,6 +34,7 @@ func main() {
 	}
 
 	// Public routes
+
 	app.Post("/register", registerHandler)
 	app.Post("/login", loginHandler)
 	app.Post("/refresh", refreshHandler)
